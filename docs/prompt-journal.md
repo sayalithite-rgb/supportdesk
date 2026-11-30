@@ -199,3 +199,45 @@ Learnings & Next Steps
 Key Takeaway: Always restart the backend process (Ctrl + C then npm run dev) after .env changes, clear shell-level overrides when testing, and avoid exposing API keys or credentials in screenshots or logs.
 
 Next Step: Inspect the [AI_DEBUG] log output for any remaining 502 responses, rotate any exposed keys/secrets, and verify a full 200 response from Suggest Reply.
+Yahan aapke **Prompt Journal** ke liye Day 17 ka ready-to-paste entry draft hai, jise aap apne journal / Notion mein seedha add kar sakte hain:
+
+---
+
+### Prompt Journal — Day 17: AI Guardrails, Evaluation & Reliability
+
+* **Untrusted Input Delimiter Wrapping (`promptGuard`)**
+* Ticket subject, body, and user-provided text are treated strictly as untrusted data and wrapped inside clear structural delimiters so the model does not confuse user content with system or developer instructions.
+* Input length is capped/bounded before prompt assembly to avoid excessive token usage, truncation surprises, or oversized prompt payloads.
+
+
+* **Prompt Injection & Malicious Input Checks**
+* Evaluated 10 malicious/injection-style ticket samples and automated guardrail tests (`aiService.test.ts`) to verify instruction-override attempts or adversarial strings do not alter expected output contracts or expose system behavior.
+* Content moderation checks help screen unsafe/harmful inputs before or during AI handling, with safe fallback behavior when blocked or unavailable.
+
+
+* **PII Masking (`piiMasker`)**
+* Sensitive personal details (such as emails, phone numbers, or identifiable user data) are masked/redacted before sending ticket context to external AI endpoints, reducing accidental PII leakage into model prompts, logs, or generated replies.
+
+
+* **Per-User Rate Limiting & Graceful Fallback (`aiRateLimiter`)**
+* Enforced per-user rate limits configurable via `AI_RATE_LIMIT_WINDOW_MS` and `AI_RATE_LIMIT_MAX`, returning `429` (`RATE_LIMITED`) with the standard error envelope when exceeded.
+* Added safe manual fallback (`"AI unavailable — reply manually."`) on AI errors/failures so agents can continue working manually and core ticket routes remain unaffected.
+
+
+* **Categorisation Evaluation & `T-12` Mismatch / RCA**
+* Evaluated a 20-ticket labelled dataset and achieved **95% accuracy (19/20)** (`passedThreshold: true`, above the `>= 80%` benchmark).
+
+
+* **`T-12` Mismatch & Root Cause Analysis (RCA):** `T-12` was the sole mismatch. The root cause was **intent/category boundary overlap**—where ticket wording or requested action sat close to more than one category definition, causing the model to pick an adjacent category rather than the ground-truth label.
+
+
+* **Prevention / Next Refinement:** Tighten category boundary definitions and add few-shot/edge-case examples in the categorisation prompt for overlapping ticket intents, then re-run `evalCategorisation.ts` to verify no regression.
+
+
+* **Key Takeaway**
+* Strong prompts alone are not enough for production support workflows—combining **delimiter isolation, PII masking, rate limiting, strict schema/fallback handling, and empirical evaluation with RCA** keeps AI helpful without compromising reliability or safety.
+
+
+
+---
+
