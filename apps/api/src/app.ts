@@ -6,6 +6,7 @@ import { requestLogger } from './middleware/requestLogger';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 import healthRoutes from './routes/health.routes';
 import authRoutes from './routes/auth.routes';
+import userRoutes from './routes/users.routes';
 import ticketRoutes from './routes/tickets.routes';
 import commentsRouter from './routes/comments.routes';
 
@@ -24,6 +25,7 @@ app.use(express.urlencoded({ extended: true }));
 // 3. Routes
 app.use('/health', healthRoutes);
 app.use('/auth', authRoutes);
+app.use('/users', userRoutes);
 app.use('/tickets', ticketRoutes);
 app.use('/tickets/:ticketId/comments', commentsRouter);
 
