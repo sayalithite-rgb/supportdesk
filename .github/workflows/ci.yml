@@ -5,11 +5,14 @@ on:
     branches:
       - main
       - develop
+      - feature/support-desk-setup
+      - test/day11-api-testing
   pull_request:
     branches:
       - main
       - develop
-
+      - feature/support-desk-setup
+      - test/day11-api-testing
 permissions:
   contents: read
 
