@@ -18,7 +18,11 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));\r\nconst json = pm.response.json();\r\nconst token = json.data?.accessToken || json.token || json.accessToken;\r\npm.test(\"Admin accessToken received\", () => pm.expect(token).to.be.a(\"string\"));\r\nif (token) {\r\n  pm.environment.set(\"adminToken\", token);\r\n}"
+                  "pm.test(\"Status 200 OK\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Admin accessToken received\", () => pm.expect(json.data.accessToken).to.be.a(\"string\"));",
+                  "pm.environment.set(\"adminToken\", json.data.accessToken);",
+                  "pm.environment.set(\"adminUserId\", json.data.user.id);"
                 ]
               }
             }
